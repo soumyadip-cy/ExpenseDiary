@@ -7,6 +7,7 @@ import org.soumyadip.expensediary.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -79,6 +80,19 @@ public class GlobalExceptionHandler {
         log.error("User creation failed! | Error message: "+ e.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body("User creation failed!");
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ApiResponse<ApiMessage>> handleBadCredentialsException() {
+        log.error("Incorrect credentials!");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                new ApiResponse<>(
+                        false,
+                        new ApiMessage("Invalid username or password!"),
+                        HttpStatus.UNAUTHORIZED.value(),
+                        Instant.now()
+                )
+        );
     }
 
     @ExceptionHandler(PasswordMismatchException.class)
