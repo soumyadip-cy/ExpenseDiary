@@ -31,7 +31,7 @@ class AccessTimeServiceTest {
         User user = new User("id", "sam", "password", true, null);
         service.getAccessTimeList(user, 0);
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(repository).findByUserOrderByTimestampDesc(eq(user), captor.capture());
+        verify(repository).findByUser(eq(user), captor.capture());
         assertEquals(0, captor.getValue().getPageNumber());
         assertEquals(10, captor.getValue().getPageSize());
     }
