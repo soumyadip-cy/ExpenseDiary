@@ -1,0 +1,38 @@
+name: Expense Diary CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  permissions:
+    contents: read
+
+  jobs:
+    build:
+      name: Buil and Test
+      runs-on: ubuntu-latest
+
+      steps:
+        # Step 1: Download repository source code.
+        - name: Checkout code
+          uses: actions/checkout@v4
+
+        # Step 2: Configure Java.
+        - name: Set up Java
+          uses: actions/setup-java@v4
+          with:
+            distribution: temurin
+            java-version: '25'
+
+        # Step 3: Configure Gradle.
+        - name: Set up Gradle
+          uses: gradle/actions/setup-gradle@v4
+
+        # Step 4: Execute build and tests.
+        - name: Build and test
+          run: ./gradlew clean build
