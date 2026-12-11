@@ -5,7 +5,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.soumyadip.expensediary.entity.User;
 import org.soumyadip.expensediary.repository.UserRepository;
 import org.soumyadip.expensediary.service.UlidGenerator;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.time.ZonedDateTime;
 import java.util.Date;
 
 @Slf4j
@@ -29,7 +27,7 @@ public class JWTutil {
 
     @Value("${jwt.secret}")
     private String secret;
-    protected final long EXPIRATION_TIME = 60 * 60 * 1000;
+    protected final long EXPIRATION_TIME = 20 * 1000;
 
     private SecretKey getSecretKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
@@ -45,7 +43,7 @@ public class JWTutil {
         return Jwts.builder()
                 .id(ulidGenerator.generate())
                 .subject(username)
-                .issuedAt(new Date())
+                .issuedAt(Date.from(Instant.now()))
                 .issuer("ExpenseDiary")
                 .expiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(getSecretKey())
