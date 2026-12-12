@@ -28,12 +28,12 @@ class AuthControllerTest {
         var result = controller.login(request, response);
 
         assertEquals(200, result.getStatusCode().value());
-        assertEquals(authResponse, result.getBody());
+        assertEquals(authResponse, result.getBody().data());
         verify(authService).login(request, response);
     }
 
     @Test
     void authCheckReturnsAuthenticatedMessage() {
-        assertEquals("Authenticated !", controller.authCheck().getBody());
+        assertEquals("Authentication check successful!", controller.authCheck().getBody().data().message());
     }
 }

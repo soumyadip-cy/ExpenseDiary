@@ -42,7 +42,9 @@ public class ImplementedUserDetailsService implements UserDetailsService {
         if(!roles.isEmpty()){
 
             for(Role role : roles) {
-
+                //ROLE_ is appended as Spring Security expects ROLE_<Role name> and as I am bypassing the default role
+                //assignment, it causes error during role name check, thus this is required, else every role would be
+                //required to be stored prepended with "ROLE_"
                 grantedAuthorities.add(new SimpleGrantedAuthority(
                             "ROLE_"+role.getName()
                         ));

@@ -27,6 +27,7 @@ import static org.mockito.Mockito.*;
 class UserServiceTest {
     @Mock UserRepository userRepository;
     @Mock RoleRepository roleRepository;
+    @Mock RoleService roleService;
     @Mock UserRoleRepository userRoleRepository;
     @Mock PasswordEncoder passwordEncoder;
     @Mock UlidGenerator ulid;
@@ -96,12 +97,34 @@ class UserServiceTest {
 
     @Test
     void administratorDeleteUsesUsernamePathParameter() {
+        // Arrange
         User target = new User("id-2", "target", "password", true, null);
-        when(userRepository.findByUsername("target")).thenReturn(Optional.of(target));
+        User adminUser = new User("id-100", "admin", "password", true, null);
 
-        userService.deleteUser("admin", "target");
+        Role superAdminRole = new Role("id-R100", "SUPERADMIN", true);
+        Role adminRole = new Role("id-R101", "ADMIN", true);
+        Role userRole = new Role("id-R102", "USER", true);
 
+        when(userRepository.findById("id-2"))
+                .thenReturn(Optional.of(target));
+
+        when(userRepository.findByUsername("admin"))
+                .thenReturn(Optional.of(adminUser));
+
+        when(roleService.getAllRoles(target))
+                .thenReturn(new HashSet<>(Set.of(userRole)));
+
+        when(roleRepository.findByNameIgnoreCase("SUPERADMIN")).thenReturn(Optional.of(superAdminRole));
+        when(roleRepository.findByNameIgnoreCase("ADMIN")).thenReturn(Optional.of(adminRole));
+
+        // Act
+        userService.deleteUser("admin", "id-2");
+
+        // Assert
         assertFalse(target.isUserIsActive());
-        verify(userRepository).save(target);
+        assertTrue(adminUser.isUserIsActive());
+
+        verify(userRepository).findById("id-2");
+        verify(userRepository, times(2)).findByUsername("admin");
     }
 }
