@@ -15,11 +15,19 @@ plugins {
     id("org.flywaydb.flyway") version "11.15.0"
 }
 
+//flyway {
+//    url = property("dbUrl") as String
+//    user = property("dbUser") as String
+//    password = property("dbPassword") as String
+//}
+
+//To allow unit tests without access to the database credentials.
 flyway {
-    url = property("dbUrl") as String
-    user = property("dbUser") as String
-    password = property("dbPassword") as String
+    url = providers.gradleProperty("dbUrl").orNull ?: ""
+    user = providers.gradleProperty("dbUser").orNull ?: ""
+    password = providers.gradleProperty("dbPassword").orNull ?: ""
 }
+
 
 group = "org.soumyadip"
 version = "0.0.1-SNAPSHOT"

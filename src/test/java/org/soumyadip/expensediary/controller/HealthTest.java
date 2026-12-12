@@ -7,6 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class HealthTest {
     @Test
     void healthReturnsOk() {
-        assertEquals("OK", new Health().health());
+        assertEquals("OK!", new Health().health().getBody().data().message());
     }
 }
